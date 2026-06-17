@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="id">
+ <head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPI - Model Komputer Von Neumann</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FFD700;
+            --primary-dark: #B8960C;
+            --primary-light: #FFF4CC;
+            --secondary: #1A1A1A;
+            --secondary-dark: #000000;
+            --secondary-light: #333333;
+            --accent: #F5C400;
+            --accent-dark: #C49B00;
+            --accent-light: #FFE566;
+            --bg-dark: #0D0D0D;
+            --bg-light: #1A1A1A;
+            --text-light: #FFFFFF;
+            --text-dark: #1A1A1A;
+            --border-gold: #FFD700;
+            --shadow-gold: rgba(255, 215, 0, 0.3);
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow: hidden;
+        }
+
+        .app-wrapper {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-light) 100%);
+            border-right: 2px solid var(--border-gold);
+            overflow-y: auto;
+            padding: 20px 0;
+            box-shadow: 2px 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--border-gold);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .menu-section {
+            margin-bottom: 10px;
+        }
+
+        .menu-title {
+            padding: 15px 20px;
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 215, 0, 0.1);
+            border-left-color: var(--primary);
+            padding-left: 24px;
+        }
+
+        .menu-item.active {
+            background-color: rgba(255, 215, 0, 0.15);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--bg-light) 0%, rgba(255, 215, 0, 0.1) 100%);
+            border-bottom: 2px solid var(--border-gold);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px var(--shadow-gold);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .header-info {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+        }
+
+        .header-info div {
+            margin: 2px 0;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(0,0,0,0.5) 100%);
+        }
+
+        /* PAGE SECTIONS */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HOME PAGE */
+        .home-hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        }
+
+        .home-hero h1 {
+            font-size: 42px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .home-hero p {
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 215, 0, 0.05) 100%);
+            border: 2px solid var(--border-gold);
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px var(--shadow-gold);
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 215, 0, 0.1) 100%);
+        }
+
+        .info-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-card p {
+            color: #999;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* MATERI PAGE */
+        .materi-header {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, transparent 100%);
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .materi-header h2 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .materi-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .materi-tab {
+            padding: 10px 20px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--border-gold);
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .materi-tab:hover {
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .materi-tab.active {
+            background: var(--primary);
+            color: var(--text-dark);
+        }
+
+        .materi-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            line-height: 1.8;
+        }
+
+        .materi-content h4 {
+            color: var(--primary);
+            margin: 20px 0 10px 0;
+            font-size: 18px;
+        }
+
+        .materi-content ul {
+            margin: 15px 0 15px 25px;
+        }
+
+        .materi-content li {
+            margin: 8px 0;
+            color: #ddd;
+        }
+
+        .materi-content strong {
+            color: var(--primary);
+        }
+
+        /* SIMULASI PAGE */
+        .simulasi-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .component-box {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 215, 0, 0.05) 100%);
+            border: 2px solid var(--border-gold);
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .component-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--shadow-gold);
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0.1) 100%);
+        }
+
+        .component-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .component-box h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .component-box p {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .simulasi-description {
+            background: rgba(255, 215, 0, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+            margin-top: 20px;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 24px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: var(--text-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow-gold);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--text-dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            box-shadow: 0 5px 20px var(--shadow-gold);
+        }
+
+        /* QUIZ */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-question {
+            background: rgba(255, 215, 0, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .quiz-question h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: transparent;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 5px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .quiz-option.selected {
+            background: var(--primary);
+            color: var(--text-dark);
+            border-color: var(--primary);
+        }
+
+        .quiz-option.correct {
+            background: #22c55e;
+            border-color: #22c55e;
+        }
+
+        .quiz-option.incorrect {
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .quiz-progress {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 215, 0, 0.05) 100%);
+            border-radius: 10px;
+            border: 2px solid var(--border-gold);
+        }
+
+        .result-score {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .result-message {
+            font-size: 20px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        /* GAME */
+        .game-score {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0.1) 100%);
+            border: 2px solid var(--primary);
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+            z-index: 100;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .simulasi-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 200px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 60px;
+                display: flex;
+                overflow-x: auto;
+                overflow-y: hidden;
+                border-right: none;
+                border-bottom: 2px solid var(--border-gold);
+            }
+
+            .sidebar-header {
+                display: none;
+            }
+
+            .menu-section {
+                display: flex;
+                margin: 0;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu-item {
+                padding: 15px 15px;
+                white-space: nowrap;
+            }
+
+            .main-content {
+                flex: 1;
+            }
+
+            .content-area {
+                padding: 15px;
+            }
+
+            .home-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-score {
+                top: 80px;
+                right: 15px;
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <!-- SIDEBAR -->
+   <div class="sidebar">
+    <div class="sidebar-header">
+     <h2>MPI Von Neumann</h2>
+     <p>Informatika Kelas 11</p>
+    </div>
+    <div class="menu-section">
+     <div class="menu-title">
+      📚 Pembelajaran
+     </div>
+     <div class="menu-item active" onclick="navigateTo('home', this)">
+      <i data-lucide="home"></i> <span>Beranda</span>
+     </div>
+     <div class="menu-item" onclick="navigateTo('materi', this)">
+      <i data-lucide="book"></i> <span>Materi</span>
+     </div>
+     <div class="menu-item" onclick="navigateTo('simulasi', this)">
+      <i data-lucide="play-circle"></i> <span>Simulasi I-P-O</span>
+     </div>
+    </div>
+    <div class="menu-section">
+     <div class="menu-title">
+      🎮 Latihan
+     </div>
+     <div class="menu-item" onclick="navigateTo('game', this)">
+      <i data-lucide="zap"></i> <span>Game Pembelajaran</span>
+     </div>
+     <div class="menu-item" onclick="navigateTo('quiz', this)">
+      <i data-lucide="help-circle"></i> <span>Kuis Materi</span>
+     </div>
+     <div class="menu-item" onclick="navigateTo('evaluasi', this)">
+      <i data-lucide="check-square"></i> <span>Evaluasi</span>
+     </div>
+    </div>
+    <div class="menu-section">
+     <div class="menu-title">
+      ℹ️ Informasi
+     </div>
+     <div class="menu-item" onclick="navigateTo('info', this)">
+      <i data-lucide="info"></i> <span>Tentang MPI</span>
+     </div>
+    </div>
+   </div><!-- MAIN CONTENT -->
+   <div class="main-content">
+    <!-- HEADER -->
+    <div class="header">
+     <h1 id="pageTitle">Model Komputer Von Neumann</h1>
+     <div class="header-info">
+      <div><strong>Pengembang:</strong> Mardini, S. Kom, M. Pd
+      </div>
+      <div><strong>Sekolah:</strong> SMAN 1 Tarakan
+      </div>
+     </div>
+    </div><!-- CONTENT AREA -->
+    <div class="content-area">
+     <!-- HOME PAGE -->
+     <div id="home" class="page active">
+      <div class="home-hero">
+       <div class="hero-icon">
+        🖥️
+       </div>
+       <h1>Selamat Datang!</h1>
+       <p>Media Pembelajaran Interaktif Model Komputer Von Neumann<br>
+         Memahami Arsitektur Dasar Komputer Modern</p>
+      </div>
+      <div class="home-grid">
+       <div class="info-card">
+        <h3>📚 Mata Pelajaran</h3>
+        <p>Informatika</p>
+       </div>
+       <div class="info-card">
+        <h3>🎓 Kelas/Fase</h3>
+        <p>11 / F</p>
+       </div>
+       <div class="info-card">
+        <h3>🎯 Tujuan Pembelajaran</h3>
+        <p>Memahami model dan menyimulasikan dinamika Input-Proses-Output</p>
+       </div>
+       <div class="info-card">
+        <h3>📖 Topik Materi</h3>
+        <p>Model Komputer Von Neumann</p>
+       </div>
+      </div>
+      <div style="text-align: center; margin-top: 50px;">
+       <button class="btn btn-primary" onclick="navigateTo('materi', document.querySelectorAll('.menu-item')[1])">Mulai Belajar →</button>
+      </div>
+     </div><!-- MATERI PAGE -->
+     <div id="materi" class="page">
+      <div class="materi-header">
+       <h2>📚 Materi Pembelajaran</h2>
+       <p>Pelajari konsep dasar arsitektur komputer Von Neumann</p>
+      </div>
+      <div class="materi-tabs">
+       <div class="materi-tab active" onclick="switchMateri(0)">
+        Sejarah &amp; Konsep
+       </div>
+       <div class="materi-tab" onclick="switchMateri(1)">
+        Komponen
+       </div>
+       <div class="materi-tab" onclick="switchMateri(2)">
+        Siklus Instruksi
+       </div>
+       <div class="materi-tab" onclick="switchMateri(3)">
+        Simulasi &amp; Keterbatasan
+       </div>
+      </div>
+      <div id="materiContent" class="materi-content"></div>
+      <div style="text-align: center; margin-top: 30px;">
+       <button class="btn" onclick="navigateTo('quiz', document.querySelectorAll('.menu-item')[4])">Lanjut ke Kuis →</button>
+      </div>
+     </div><!-- SIMULASI PAGE -->
+     <div id="simulasi" class="page">
+      <div class="materi-header">
+       <h2>🎮 Simulasi Input-Proses-Output</h2>
+       <p>Klik komponen untuk melihat cara kerjanya</p>
+      </div>
+      <div class="simulasi-container">
+       <div class="component-box" onclick="showComponentDetail('input')">
+        <div class="component-icon">
+         ⌨️
+        </div>
+        <h3>INPUT UNIT</h3>
+        <p>Menerima data dari pengguna</p>
+       </div>
+       <div class="component-box" onclick="showComponentDetail('memory')">
+        <div class="component-icon">
+         💾
+        </div>
+        <h3>MEMORY</h3>
+        <p>Menyimpan data &amp; instruksi</p>
+       </div>
+       <div class="component-box" onclick="showComponentDetail('cpu')">
+        <div class="component-icon">
+         ⚙️
+        </div>
+        <h3>CPU</h3>
+        <p>Memproses data</p>
+       </div>
+       <div class="component-box" onclick="showComponentDetail('output')">
+        <div class="component-icon">
+         🖥️
+        </div>
+        <h3>OUTPUT UNIT</h3>
+        <p>Menampilkan hasil</p>
+       </div>
+      </div>
+      <div id="componentDetail" class="simulasi-description" style="display:none;"></div>
+      <div style="text-align: center; margin-top: 30px;">
+       <button class="btn" onclick="startAnimation()">▶️ Jalankan Simulasi</button> <button class="btn" onclick="navigateTo('game', document.querySelectorAll('.menu-item')[3])">Coba Game →</button>
+      </div>
+     </div><!-- GAME PAGE -->
+     <div id="game" class="page">
+      <div class="materi-header">
+       <h2>🎮 Game Pembelajaran</h2>
+       <p>Jawab pertanyaan dengan benar dan kumpulkan poin!</p>
+      </div>
+      <div class="quiz-container" id="gameContainer"></div>
+     </div><!-- QUIZ PAGE -->
+     <div id="quiz" class="page">
+      <div class="materi-header">
+       <h2>❓ Kuis Materi</h2>
+       <p>Uji pemahaman Anda tentang setiap topik materi</p>
+      </div>
+      <div class="quiz-container" id="quizContainer"></div>
+     </div><!-- EVALUASI PAGE -->
+     <div id="evaluasi" class="page">
+      <div class="materi-header">
+       <h2>✅ Evaluasi</h2>
+       <p>10 soal komprehensif untuk mengukur pemahaman Anda</p>
+      </div>
+      <div class="quiz-container" id="evaluasiContainer"></div>
+     </div><!-- INFO PAGE -->
+     <div id="info" class="page">
+      <div class="materi-header">
+       <h2>ℹ️ Tentang MPI</h2>
+      </div>
+      <div class="materi-content">
+       <h4>📋 Informasi Media Pembelajaran</h4>
+       <ul>
+        <li><strong>Mata Pelajaran:</strong> Informatika</li>
+        <li><strong>Kelas/Fase:</strong> 11 / F</li>
+        <li><strong>Topik Materi:</strong> Model Komputer Von Neumann</li>
+        <li><strong>Pengembang:</strong> Mardini, S. Kom, M. Pd</li>
+        <li><strong>Asal Sekolah:</strong> SMAN 1 Tarakan</li>
+        <li><strong>Tahun:</strong> 2006</li>
+       </ul>
+       <h4>🎯 Tujuan Pembelajaran</h4>
+       <p>Peserta didik mampu memahami model dan menyimulasikan dinamika Input-Proses-Output dalam sebuah komputer Von Neumann.</p>
+       <h4>🎨 Fitur MPI</h4>
+       <ul>
+        <li><strong>4 Topik Materi</strong> - Sejarah, Komponen, Siklus Instruksi, dan Simulasi I-P-O</li>
+        <li><strong>Simulasi Interaktif</strong> - Visualisasi cara kerja komponen Von Neumann</li>
+        <li><strong>10 Soal Game</strong> - Pembelajaran sambil bermain</li>
+        <li><strong>4 Kuis Materi</strong> - Kuis per topik untuk mengukur pemahaman</li>
+        <li><strong>10 Soal Evaluasi</strong> - Tes komprehensif akhir pembelajaran</li>
+        <li><strong>Desain Responsif</strong> - Dapat diakses dari berbagai perangkat</li>
+       </ul>
+       <h4>🌟 Nuansa Warna</h4>
+       <p>MPI menggunakan kombinasi warna <strong>Hitam (#0D0D0D)</strong> dan <strong>Kuning Gold (#FFD700)</strong> untuk menciptakan kesan profesional, modern, dan fokus.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- GAME SCORE DISPLAY -->
+  <div class="game-score" id="gameScore" style="display:none;">
+   Skor: <span id="scoreValue">0</span>/100
+  </div>
+  <script>
+        // Data Materi
+        const MATERI = [
+            {
+                judul: "Sejarah dan Konsep Dasar Von Neumann",
+                isi: `<p>Model komputer Von Neumann diperkenalkan oleh matematikawan John Von Neumann pada tahun 1945 melalui laporan "First Draft of a Report on the EDVAC". Model ini menjadi dasar arsitektur hampir seluruh komputer modern yang kita gunakan saat ini.</p>
+                <p>Konsep revolusioner dari model ini adalah <strong>stored-program concept</strong>, yaitu gagasan bahwa instruksi program dan data disimpan bersama di dalam memori yang sama. Sebelum model ini, komputer diprogram dengan cara mengubah rangkaian kabel secara fisik.</p>
+                <p><strong>Prinsip utama arsitektur Von Neumann:</strong></p>
+                <ul>
+                    <li><strong>Program dan data disimpan di memori yang sama</strong> — keduanya direpresentasikan dalam bentuk biner</li>
+                    <li><strong>Eksekusi sekuensial</strong> — instruksi dijalankan satu per satu secara berurutan</li>
+                    <li><strong>Satu bus data</strong> — jalur komunikasi antara CPU dan memori menggunakan satu saluran (Von Neumann bottleneck)</li>
+                    <li><strong>Komputer bersifat general-purpose</strong> — dapat menjalankan berbagai program berbeda tanpa mengubah perangkat keras</li>
+                </ul>`
+            },
+            {
+                judul: "Komponen-Komponen Arsitektur Von Neumann",
+                isi: `<p>Arsitektur Von Neumann tersusun dari beberapa komponen utama yang bekerja secara terintegrasi:</p>
+                <h4>1. Input Unit (Unit Masukan)</h4>
+                <p>Berfungsi menerima data dan instruksi dari dunia luar ke dalam sistem komputer. Contoh: keyboard, mouse, scanner, mikrofon, dan sensor. Data yang masuk akan dikonversi ke bentuk biner agar dapat diproses.</p>
+                <h4>2. Memory Unit (Unit Memori)</h4>
+                <p><strong>Primary Memory (RAM)</strong> — menyimpan data dan instruksi yang sedang aktif diproses, bersifat volatile (hilang saat daya mati)</p>
+                <p><strong>Secondary Memory</strong> — penyimpanan permanen seperti HDD dan SSD</p>
+                <h4>3. Central Processing Unit (CPU)</h4>
+                <p><strong>ALU (Arithmetic Logic Unit)</strong> — melakukan operasi aritmatika dan logika</p>
+                <p><strong>CU (Control Unit)</strong> — mengatur dan mengoordinasikan seluruh operasi komputer</p>
+                <p><strong>Register</strong> — memori kecil berkecepatan tinggi di dalam CPU untuk menyimpan data sementara</p>
+                <h4>4. Output Unit (Unit Keluaran)</h4>
+                <p>Menyajikan hasil pemrosesan kepada pengguna. Contoh: monitor, printer, speaker, dan aktuator.</p>`
+            },
+            {
+                judul: "Siklus Fetch-Decode-Execute",
+                isi: `<p>CPU menjalankan setiap instruksi melalui siklus yang disebut <strong>Fetch-Decode-Execute Cycle</strong> (siklus instruksi). Ini adalah mekanisme fundamental cara komputer Von Neumann bekerja.</p>
+                <h4>Tahap 1: Fetch (Ambil)</h4>
+                <ul>
+                    <li>Program Counter (PC) menyimpan alamat instruksi berikutnya</li>
+                    <li>CU mengirim alamat dari PC ke memori melalui Address Bus</li>
+                    <li>Instruksi diambil dari memori dan disimpan di Instruction Register (IR)</li>
+                    <li>PC bertambah nilainya untuk menunjuk instruksi selanjutnya</li>
+                </ul>
+                <h4>Tahap 2: Decode (Terjemahkan)</h4>
+                <ul>
+                    <li>CU membaca instruksi di IR</li>
+                    <li>Instruksi dipecah menjadi opcode (kode operasi) dan operand (data/alamat)</li>
+                    <li>CU menentukan komponen mana yang harus diaktifkan</li>
+                </ul>
+                <h4>Tahap 3: Execute (Jalankan)</h4>
+                <ul>
+                    <li>Instruksi dilaksanakan oleh komponen yang sesuai</li>
+                    <li>Jika operasi aritmatika/logika → ALU bekerja</li>
+                    <li>Jika operasi memori → data dibaca/ditulis ke RAM</li>
+                    <li>Hasil disimpan di register atau memori</li>
+                </ul>
+                <p><strong>Siklus ini berulang terus-menerus</strong> selama komputer menyala, dengan kecepatan miliaran kali per detik pada prosesor modern.</p>`
+            },
+            {
+                judul: "Simulasi Input-Proses-Output dan Keterbatasan",
+                isi: `<p><strong>Contoh: Mengetik "5 + 3" di Kalkulator</strong></p>
+                <ol>
+                    <li><strong>INPUT:</strong> Pengguna menekan tombol 5, +, 3, = pada keyboard → data dikirim ke memori</li>
+                    <li><strong>PROSES (Fetch):</strong> CPU mengambil instruksi program kalkulator dari memori</li>
+                    <li><strong>PROSES (Decode):</strong> CU menerjemahkan instruksi sebagai "penjumlahan dua bilangan"</li>
+                    <li><strong>PROSES (Execute):</strong> ALU menjumlahkan 5 + 3 = 8, hasil disimpan di register</li>
+                    <li><strong>OUTPUT:</strong> Hasil "8" dikirim ke monitor untuk ditampilkan</li>
+                </ol>
+                <h4>Von Neumann Bottleneck</h4>
+                <p>Keterbatasan utama adalah karena data dan instruksi menggunakan bus yang sama, CPU sering menunggu data dari memori. Ini menciptakan kemacetan yang membatasi kecepatan pemrosesan.</p>
+                <h4>Solusi Modern</h4>
+                <ul>
+                    <li><strong>Cache Memory</strong> — memori cepat di dekat CPU untuk mengurangi akses ke RAM</li>
+                    <li><strong>Pipelining</strong> — menjalankan beberapa tahap siklus instruksi secara bersamaan</li>
+                    <li><strong>Arsitektur Harvard</strong> — memisahkan memori instruksi dan data</li>
+                    <li><strong>Multi-core processor</strong> — beberapa CPU dalam satu chip</li>
+                </ul>`
+            }
+        ];
+
+        const QUIZ_DATA = [
+            {
+                pertanyaan: "Apa konsep revolusioner utama yang diperkenalkan oleh model Von Neumann?",
+                opsi: [
+                    "Penggunaan listrik sebagai sumber daya komputer",
+                    "Stored-program concept (program dan data disimpan di memori yang sama)",
+                    "Penggunaan monitor sebagai perangkat output",
+                    "Pemrosesan data secara paralel",
+                    "Penggunaan transistor sebagai pengganti tabung vakum"
+                ],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Bagian CPU yang bertugas melakukan operasi penjumlahan dan perbandingan logika adalah...",
+                opsi: ["Control Unit (CU)", "Register", "Arithmetic Logic Unit (ALU)", "Memory Address Register", "Bus Controller"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Urutan yang benar dalam siklus instruksi Von Neumann adalah...",
+                opsi: ["Decode → Fetch → Execute", "Execute → Decode → Fetch", "Fetch → Decode → Execute", "Fetch → Execute → Decode", "Execute → Fetch → Decode"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Von Neumann Bottleneck terjadi karena...",
+                opsi: [
+                    "CPU terlalu lambat dalam memproses instruksi",
+                    "Data dan instruksi menggunakan bus yang sama sehingga terjadi kemacetan",
+                    "Memori komputer terlalu kecil kapasitasnya",
+                    "Perangkat output tidak mampu menampilkan data dengan cepat",
+                    "Sistem pendingin tidak efektif"
+                ],
+                jawaban: 1
+            }
+        ];
+
+        const GAME_DATA = [
+            {
+                pertanyaan: "Komponen Von Neumann yang bertugas mengambil dan menerjemahkan instruksi adalah...",
+                opsi: ["ALU", "Control Unit", "RAM", "Output Unit", "Input Unit"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Dalam siklus instruksi, tahap 'Fetch' berarti...",
+                opsi: ["Menjalankan instruksi", "Mengambil instruksi dari memori", "Menerjemahkan instruksi", "Menyimpan hasil ke memori", "Menghapus cache"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Keyboard pada model Von Neumann termasuk komponen...",
+                opsi: ["Output", "CPU", "Input", "Memory", "Bus"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Register pada CPU berfungsi sebagai...",
+                opsi: ["Penyimpanan permanen", "Memori kecil berkecepatan tinggi untuk data sementara", "Penghubung ke perangkat input", "Pengatur daya listrik", "Sistem pendingin"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Stored-program concept artinya...",
+                opsi: ["Program disimpan di hard disk eksternal", "Program dan data disimpan di memori yang sama", "Program disimpan di dalam CPU", "Program hanya bisa dibaca sekali", "Program tidak perlu disimpan"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Bus yang membawa data antara CPU dan memori disebut...",
+                opsi: ["Address Bus", "Control Bus", "Data Bus", "System Bus", "Power Bus"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Solusi untuk mengatasi Von Neumann Bottleneck adalah...",
+                opsi: ["Menambah perangkat input", "Menggunakan cache memory", "Memperbesar monitor", "Menambah jumlah keyboard", "Mempercepat ventilasi"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "ALU melakukan operasi berikut KECUALI...",
+                opsi: ["Penjumlahan", "Perbandingan logika", "Pengaturan urutan instruksi", "Pengurangan", "Perkalian"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Program Counter (PC) menyimpan...",
+                opsi: ["Hasil perhitungan ALU", "Alamat instruksi berikutnya yang akan dieksekusi", "Data dari perangkat input", "Jumlah program yang terinstal", "Waktu eksekusi sistem"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Arsitektur Harvard berbeda dari Von Neumann karena...",
+                opsi: ["Tidak menggunakan CPU", "Memisahkan memori instruksi dan memori data", "Tidak memerlukan perangkat output", "Menggunakan dua ALU sekaligus", "Menggunakan energi lebih sedikit"],
+                jawaban: 1
+            }
+        ];
+
+        const EVALUASI_DATA = [
+            {
+                pertanyaan: "Siapa yang pertama kali memperkenalkan model arsitektur komputer Von Neumann?",
+                opsi: ["Charles Babbage", "Alan Turing", "John Von Neumann", "Blaise Pascal", "Grace Hopper"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Komponen utama arsitektur Von Neumann yang berfungsi sebagai pusat pemrosesan data adalah...",
+                opsi: ["Memory Unit", "Input Unit", "Central Processing Unit", "Output Unit", "Bus System"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Pada tahap Decode dalam siklus instruksi, yang terjadi adalah...",
+                opsi: ["Data diambil dari memori", "Instruksi diterjemahkan oleh Control Unit", "ALU melakukan perhitungan", "Hasil dikirim ke output", "Program Counter bertambah"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Berikut yang merupakan bagian dari CPU dalam arsitektur Von Neumann adalah...",
+                opsi: ["RAM, ROM, dan Cache", "ALU, CU, dan Register", "Input, Proses, dan Output", "Hard Disk, SSD, dan Flash", "Keyboard, Monitor, dan Printer"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "RAM dalam arsitektur Von Neumann bersifat volatile, artinya...",
+                opsi: ["Datanya sangat besar", "Data hilang ketika daya listrik mati", "Data tidak bisa diubah", "Data tersimpan secara permanen", "Data dapat dienkripsi"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Jika seorang pengguna mencetak dokumen, maka printer berperan sebagai komponen...",
+                opsi: ["Input", "Memori", "CPU", "Output", "Bus"],
+                jawaban: 3
+            },
+            {
+                pertanyaan: "Von Neumann Bottleneck dapat dikurangi dengan penggunaan...",
+                opsi: ["Lebih banyak perangkat input", "Cache memory dan pipelining", "Monitor beresolusi tinggi", "Sistem operasi terbaru", "Keyboard wireless"],
+                jawaban: 1
+            },
+            {
+                pertanyaan: "Address Bus pada arsitektur Von Neumann berfungsi untuk...",
+                opsi: ["Mengirim data dari CPU ke memori", "Mengirim sinyal kontrol ke seluruh komponen", "Mengirim alamat lokasi memori yang akan diakses", "Mengirim hasil pemrosesan ke output", "Menyuplai daya ke CPU"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Dalam model Von Neumann, instruksi dieksekusi secara...",
+                opsi: ["Paralel (bersamaan)", "Acak (random)", "Sekuensial (berurutan satu per satu)", "Terbalik (dari akhir ke awal)", "Dipilih secara otomatis"],
+                jawaban: 2
+            },
+            {
+                pertanyaan: "Contoh penerapan arsitektur Harvard yang memisahkan memori instruksi dan data adalah pada...",
+                opsi: ["Komputer desktop modern", "Mikrokontroler seperti Arduino", "Smartphone", "Superkomputer", "Mainframe computer"],
+                jawaban: 1
+            }
+        ];
+
+        // Global State
+        let currentPage = 'home';
+        let currentMateriTab = 0;
+        let gameScore = 0;
+        let currentGameQuestion = 0;
+        let currentQuizQuestion = 0;
+        let currentEvaluasiQuestion = 0;
+        let gameAnswered = [];
+        let quizAnswered = [];
+        let evaluasiAnswered = [];
+
+        // Navigation
+        function navigateTo(page, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            if(el) el.classList.add('active');
+            currentPage = page;
+
+            if (page === 'materi') switchMateri(0);
+            if (page === 'game') initGame();
+            if (page === 'quiz') initQuiz();
+            if (page === 'evaluasi') initEvaluasi();
+        }
+
+        function switchMateri(index) {
+            currentMateriTab = index;
+            document.querySelectorAll('.materi-tab').forEach((t, i) => {
+                t.classList.toggle('active', i === index);
+            });
+            const materi = MATERI[index];
+            document.getElementById('materiContent').innerHTML = materi.isi;
+        }
+
+        // Simulasi
+        const componentDetails = {
+            input: {
+                title: '⌨️ INPUT UNIT',
+                desc: 'Menerima data dan instruksi dari dunia luar. Contoh: keyboard, mouse, scanner, mikrofon. Data dikonversi ke bentuk biner untuk diproses oleh CPU.'
+            },
+            memory: {
+                title: '💾 MEMORY UNIT',
+                desc: 'Menyimpan data dan instruksi program. RAM (Primary Memory) bersifat volatile, menyimpan data aktif yang sedang diproses. Secondary Memory (HDD/SSD) menyimpan data secara permanen.'
+            },
+            cpu: {
+                title: '⚙️ CENTRAL PROCESSING UNIT (CPU)',
+                desc: 'Otak komputer yang terdiri dari ALU (operasi aritmatika/logika), CU (mengatur operasi), dan Register (memori cepat). CPU menjalankan siklus Fetch-Decode-Execute.'
+            },
+            output: {
+                title: '🖥️ OUTPUT UNIT',
+                desc: 'Menyajikan hasil pemrosesan kepada pengguna. Contoh: monitor, printer, speaker, aktuator. Mengkonversi data biner menjadi bentuk yang dapat dipahami manusia.'
+            }
+        };
+
+        function showComponentDetail(component) {
+            const detail = componentDetails[component];
+            const elem = document.getElementById('componentDetail');
+            elem.innerHTML = `<h4>${detail.title}</h4><p>${detail.desc}</p>`;
+            elem.style.display = 'block';
+        }
+
+        function startAnimation() {
+            alert('🎬 Simulasi dimulai!\n\n1. ⌨️ Masukkan: "5 + 3"\n2. 💾 Disimpan di Memory\n3. ⚙️ CPU memproses (Fetch→Decode→Execute)\n4. 🖥️ Hasil: 8 ditampilkan\n\nProses ini terjadi jutaan kali per detik!');
+        }
+
+        // Game
+        function initGame() {
+            document.getElementById('gameScore').style.display = 'block';
+            gameScore = 0;
+            currentGameQuestion = 0;
+            gameAnswered = [];
+            showGameQuestion();
+        }
+
+        function showGameQuestion() {
+            if (currentGameQuestion >= GAME_DATA.length) {
+                showGameResult();
+                return;
+            }
+
+            const q = GAME_DATA[currentGameQuestion];
+            const container = document.getElementById('gameContainer');
+            let html = `
+                <div class="quiz-progress">
+                    <p style="margin-bottom: 10px; color: var(--primary);">Soal ${currentGameQuestion + 1} / ${GAME_DATA.length}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${((currentGameQuestion + 1) / GAME_DATA.length) * 100}%"></div>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h3>${q.pertanyaan}</h3>
+                    <div class="quiz-options">
+            `;
+
+            q.opsi.forEach((opsi, idx) => {
+                html += `<button class="quiz-option" onclick="answerGameQuestion(${idx})">${opsi}</button>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+            document.getElementById('scoreValue').textContent = gameScore;
+        }
+
+        function answerGameQuestion(idx) {
+            const q = GAME_DATA[currentGameQuestion];
+            const isCorrect = idx === q.jawaban;
+            if (isCorrect) gameScore += 10;
+
+            gameAnswered.push(isCorrect);
+            currentGameQuestion++;
+            setTimeout(showGameQuestion, 500);
+        }
+
+        function showGameResult() {
+            const container = document.getElementById('gameContainer');
+            const correctCount = gameAnswered.filter(x => x).length;
+            const percentage = (correctCount / GAME_DATA.length) * 100;
+
+            container.innerHTML = `
+                <div class="quiz-result">
+                    <div class="result-score">${gameScore}</div>
+                    <div class="result-message">${correctCount} dari ${GAME_DATA.length} jawaban benar!</div>
+                    <p style="margin-bottom: 20px; color: #ccc;">Persentase: ${percentage.toFixed(0)}%</p>
+                    <button class="btn btn-primary" onclick="initGame()">🔄 Ulangi Game</button>
+                </div>
+            `;
+            document.getElementById('gameScore').style.display = 'none';
+        }
+
+        // Quiz
+        function initQuiz() {
+            currentQuizQuestion = 0;
+            quizAnswered = [];
+            showQuizQuestion();
+        }
+
+        function showQuizQuestion() {
+            if (currentQuizQuestion >= QUIZ_DATA.length) {
+                showQuizResult();
+                return;
+            }
+
+            const q = QUIZ_DATA[currentQuizQuestion];
+            const container = document.getElementById('quizContainer');
+            let html = `
+                <div class="quiz-progress">
+                    <p style="margin-bottom: 10px; color: var(--primary);">Soal ${currentQuizQuestion + 1} / ${QUIZ_DATA.length}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${((currentQuizQuestion + 1) / QUIZ_DATA.length) * 100}%"></div>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h3>${q.pertanyaan}</h3>
+                    <div class="quiz-options">
+            `;
+
+            q.opsi.forEach((opsi, idx) => {
+                html += `<button class="quiz-option" onclick="answerQuizQuestion(${idx})">${opsi}</button>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        function answerQuizQuestion(idx) {
+            const q = QUIZ_DATA[currentQuizQuestion];
+            const isCorrect = idx === q.jawaban;
+            quizAnswered.push(isCorrect);
+            currentQuizQuestion++;
+            setTimeout(showQuizQuestion, 500);
+        }
+
+        function showQuizResult() {
+            const container = document.getElementById('quizContainer');
+            const correctCount = quizAnswered.filter(x => x).length;
+            const score = (correctCount / QUIZ_DATA.length) * 100;
+
+            container.innerHTML = `
+                <div class="quiz-result">
+                    <div class="result-score">${score.toFixed(0)}</div>
+                    <div class="result-message">${correctCount} dari ${QUIZ_DATA.length} jawaban benar!</div>
+                    <p style="margin-bottom: 20px; color: #ccc;">Kuis Selesai! Bagus!</p>
+                    <button class="btn btn-primary" onclick="initQuiz()">🔄 Ulangi Kuis</button>
+                </div>
+            `;
+        }
+
+        // Evaluasi
+        function initEvaluasi() {
+            currentEvaluasiQuestion = 0;
+            evaluasiAnswered = [];
+            showEvaluasiQuestion();
+        }
+
+        function showEvaluasiQuestion() {
+            if (currentEvaluasiQuestion >= EVALUASI_DATA.length) {
+                showEvaluasiResult();
+                return;
+            }
+
+            const q = EVALUASI_DATA[currentEvaluasiQuestion];
+            const container = document.getElementById('evaluasiContainer');
+            let html = `
+                <div class="quiz-progress">
+                    <p style="margin-bottom: 10px; color: var(--primary);">Soal ${currentEvaluasiQuestion + 1} / ${EVALUASI_DATA.length}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${((currentEvaluasiQuestion + 1) / EVALUASI_DATA.length) * 100}%"></div>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <h3>${q.pertanyaan}</h3>
+                    <div class="quiz-options">
+            `;
+
+            q.opsi.forEach((opsi, idx) => {
+                html += `<button class="quiz-option" onclick="answerEvaluasiQuestion(${idx})">${opsi}</button>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        function answerEvaluasiQuestion(idx) {
+            const q = EVALUASI_DATA[currentEvaluasiQuestion];
+            const isCorrect = idx === q.jawaban;
+            evaluasiAnswered.push(isCorrect);
+            currentEvaluasiQuestion++;
+            setTimeout(showEvaluasiQuestion, 500);
+        }
+
+        function showEvaluasiResult() {
+            const container = document.getElementById('evaluasiContainer');
+            const correctCount = evaluasiAnswered.filter(x => x).length;
+            const score = (correctCount / EVALUASI_DATA.length) * 100;
+            let status = score >= 80 ? '✅ Luar Biasa!' : score >= 60 ? '👍 Bagus' : '📚 Tingkatkan Lagi';
+
+            container.innerHTML = `
+                <div class="quiz-result">
+                    <div class="result-score">${score.toFixed(0)}</div>
+                    <div class="result-message">${correctCount} dari ${EVALUASI_DATA.length} jawaban benar!</div>
+                    <p style="margin-bottom: 20px; color: #ccc;">${status}</p>
+                    <button class="btn btn-primary" onclick="initEvaluasi()">🔄 Ulangi Evaluasi</button>
+                </div>
+            `;
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            switchMateri(0);
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0d232048134fd63',t:'MTc4MTcwMDc4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
